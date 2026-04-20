@@ -1,0 +1,6 @@
+ID;contractID;contractType_code;startDate;endDate;status_code
+8c32ec6c-f97d-430c-a529-e47de9d9b8f5;C001;sales;2023-01-15;2024-01-14;active
+4579985d-c668-4d12-87a9-60b35f3521ee;C002;service;2023-03-01;2023-12-31;active
+155bff4c-9f37-4321-8860-e27b50302a03;C003;employment;2023-06-01;;draft
+503d18cd-f331-4de0-81f1-c73de6d9575b;C004;sales;2022-05-20;2023-05-19;expired
+4008e95f-ccf2-469c-99a3-1c4d3d0f0620;C005;service;2023-07-01;2024-06-30;active

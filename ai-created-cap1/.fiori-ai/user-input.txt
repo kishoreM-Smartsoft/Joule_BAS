@@ -1,0 +1,2 @@
+@annotations.cds
+Edit the Customer list report. In the UI.LineItem annotation for contractManagementSrv.Customers, add a new column email with label 'Email'. Keep all existing fields unchanged. Return only the updated annotation.

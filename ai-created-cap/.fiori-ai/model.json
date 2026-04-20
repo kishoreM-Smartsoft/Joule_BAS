@@ -1,0 +1,8 @@
+{
+  "Contract": {
+    "ContractID": "string",
+    "CustomerName": "string",
+    "ContractDate": "date",
+    "PhoneNumber": "string" // Ensure PhoneNumber is defined
+  }
+}

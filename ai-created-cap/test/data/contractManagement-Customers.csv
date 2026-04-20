@@ -1,0 +1,8 @@
+ID;identificationNumber;name;address;contactInformation;contracts_ID
+31353bea-53cd-4c7b-acfb-c9729b9cc18e;ID001;John Doe;123 Elm St, Springfield;john.doe@example.com;8c32ec6c-f97d-430c-a529-e47de9d9b8f5
+8f3a7006-d6b3-4f45-ab59-44da51e7f9a7;ID002;Jane Smith;456 Oak St, Springfield;jane.smith@example.com;4579985d-c668-4d12-87a9-60b35f3521ee
+82b9cfbc-1d46-4e0c-9f48-5b4b3b9fb327;ID003;Acme Corp;789 Pine St, Springfield;contact@acmecorp.com;155bff4c-9f37-4321-8860-e27b50302a03
+68fe6024-81e2-449b-a6fa-5a9cd5ef2b3e;ID004;Bob Johnson;321 Maple St, Springfield;bob.johnson@example.com;503d18cd-f331-4de0-81f1-c73de6d9575b
+fb87b6a8-ddd5-4638-8132-2c3582407ee7;ID005;Global Services;654 Cedar St, Springfield;info@globalservices.com;4008e95f-ccf2-469c-99a3-1c4d3d0f0620
+646016df-ae2b-44a0-be59-b8d2c32cad0f;ID006;Alice Brown;987 Birch St, Springfield;alice.brown@example.com;4579985d-c668-4d12-87a9-60b35f3521ee
+92aeebf0-d33e-44d4-8199-336393355828;ID007;Tech Solutions;111 Walnut St, Springfield;support@techsolutions.com;8c32ec6c-f97d-430c-a529-e47de9d9b8f5

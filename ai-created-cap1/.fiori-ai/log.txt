@@ -1,0 +1,740 @@
+2026-04-20T16:53:25.838Z [info] Project generation uses model: "gpt-4o", version: "latest"
+2026-04-20T16:53:25.841Z [info] 1/8: Generate CAP model using LLM
+2026-04-20T16:53:27.093Z [info] 
+==========LLM call for step "extractAppSkeleton":==========
+You help the user building a Fiori Elements application described in the user input.
+
+A Fiori Elements application typically starts with a ListReport page showing the data of the base entity of the application in a table.
+Details of a specific table row are shown in the ObjectPage. This first ObjectPage is therefore based on the base entity of the application.
+An ObjectPage can contain one or more table sections based on to-many associations of its entity type.
+The details of a table section row can be shown in an another ObjectPage based on the associations target entity.
+
+Your task is to find the entities (with their to-many associations) as well as the ObjectPages (with the to-many associations they use in table sections) described in the user input below.
+
+You must format your output as a JSON value that adheres to a given "JSON Schema" instance.
+
+"JSON Schema" is a declarative language that allows you to annotate and validate JSON documents.
+
+For example, the example "JSON Schema" instance {{"properties": {{"foo": {{"description": "a list of test words", "type": "array", "items": {{"type": "string"}}}}}}, "required": ["foo"]}}
+would match an object with one required property, "foo". The "type" property specifies "foo" must be an "array", and the "description" property semantically describes it as "a list of test words". The items within "foo" must be strings.
+Thus, the object {{"foo": ["bar", "baz"]}} is a well-formatted instance of this example "JSON Schema". The object {{"properties": {{"foo": ["bar", "baz"]}}}} is not well-formatted.
+
+Your output will be parsed and type-checked according to the provided schema instance, so make sure all fields in your output match the schema exactly and there are no trailing commas!
+
+Here is the JSON Schema instance your output must adhere to. Include the enclosing markdown codeblock:
+```json
+{
+  "type": "object",
+  "properties": {
+    "entities": {
+      "type": "array",
+      "description": "Define all entities and their to-many associations; entity properties will be determined later",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "UpperCamelCase, no spaces, plural, e.g. 'Orders'"
+          },
+          "label": {
+            "type": "string",
+            "description": "max two words, singular"
+          },
+          "associations": {
+            "type": "array",
+            "description": "Define to-many associations between entities",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "target": {
+                  "type": "string",
+                  "description": "Points to existing entity, value is entities.name"
+                },
+                "nameForReverseAssociation": {
+                  "type": "string",
+                  "description": "Name of the reverse to-one association in the target entity; required if target entity is same as source entity"
+                },
+                "multiplicity": {
+                  "type": "string",
+                  "enum": [
+                    "many",
+                    "one"
+                  ],
+                  "description": "Cardinality of the association"
+                }
+              },
+              "required": [
+                "name",
+                "target",
+                "multiplicity"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "labelPlural": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "label",
+          "associations",
+          "labelPlural"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "baseEntity": {
+      "type": "string",
+      "description": "base entity of ListReport page (if present) and first ObjectPage"
+    },
+    "noListReportPage": {
+      "type": "boolean",
+      "description": "true: no ListReport page will generated, e.g. for applications which start with an (input enabled) Object Page to enter data"
+    },
+    "objectPages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "entityType": {
+            "type": "string",
+            "description": "Entity that the ObjectPage is based on, the first ObjectPage is always based on base entity. There can at most be a single ObjectPage per entityType"
+          },
+          "tableSectionsAssociations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "to-many associations of page entity for table sections shown in the ObjectPage"
+          }
+        },
+        "required": [
+          "entityType"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "namespace": {
+      "type": "string",
+      "description": "lowerCamelCase, no spaces allowed"
+    },
+    "applicationName": {
+      "type": "string",
+      "description": "lowerCamelCase, no spaces allowed"
+    },
+    "userInputKind": {
+      "enum": [
+        "UserInterfaceFirst",
+        "DataModelFirst"
+      ],
+      "description": "use 'UserInterfaceFirst' if User input describes the app based on the user interface, i.e. how List Report and Object Pages should look like; use 'DataModelFirst' if User input describes the app based on its data model, i.e. its entities, their elements and associations"
+    }
+  },
+  "required": [
+    "entities",
+    "baseEntity",
+    "objectPages",
+    "namespace",
+    "applicationName",
+    "userInputKind"
+  ],
+  "additionalProperties": false
+}
+```
+
+Output ONLY the json contents and try to be as accurate as comprehensive as possible.
+
+<UserInput>
+@annotations.cds
+Edit the Customer list report. In the UI.LineItem annotation for contractManagementSrv.Customers, add a new column email with label 'Email'. Keep all existing fields unchanged. Return only the updated annotation.
+</UserInput>
+
+----------Response:----------
+```json
+{
+  "entities": [
+    {
+      "name": "Customers",
+      "label": "Customer",
+      "associations": [],
+      "labelPlural": "Customers"
+    }
+  ],
+  "baseEntity": "Customers",
+  "noListReportPage": false,
+  "objectPages": [
+    {
+      "entityType": "Customers",
+      "tableSectionsAssociations": []
+    }
+  ],
+  "namespace": "contractManagementSrv",
+  "applicationName": "customerManagement",
+  "userInputKind": "UserInterfaceFirst"
+}
+```
+2026-04-20T16:53:27.097Z [info] Step "switchBasedOnAppSkeleton": case 0 blocked! Evaluation details:
+ - JSONPath "$.model.applications[0].pages[0]" : [{"type":"ListReport","entityType":"Customers"}]
+2026-04-20T16:53:27.097Z [info] Step "switchBasedOnAppSkeleton": case 1 blocked! Evaluation details:
+ - JSONPath "$.model.applications[0].pages[0].type" : ["ListReport"]
+2026-04-20T16:53:27.097Z [info] Step "switchBasedOnAppSkeleton": case 2 passed! Evaluation details:
+ - JSONPath "$.userInput.imageCount" : [0]
+2026-04-20T16:53:27.097Z [info] Step "runDataModelFirst": workflow "givenSkeletonExtractDataModelFirst" started
+"
+2026-04-20T16:53:29.109Z [info] 
+==========LLM call for step "extractEntitiesProperties":==========
+You help the user refining the DataModel for a Fiori Elements application described in the user input.
+
+The DataModel consists of the following entities and associations:
+- entity "Customers"
+
+Your task is to find the properties for each entity.
+
+You must format your output as a JSON value that adheres to a given "JSON Schema" instance.
+
+"JSON Schema" is a declarative language that allows you to annotate and validate JSON documents.
+
+For example, the example "JSON Schema" instance {{"properties": {{"foo": {{"description": "a list of test words", "type": "array", "items": {{"type": "string"}}}}}}, "required": ["foo"]}}
+would match an object with one required property, "foo". The "type" property specifies "foo" must be an "array", and the "description" property semantically describes it as "a list of test words". The items within "foo" must be strings.
+Thus, the object {{"foo": ["bar", "baz"]}} is a well-formatted instance of this example "JSON Schema". The object {{"properties": {{"foo": ["bar", "baz"]}}}} is not well-formatted.
+
+Your output will be parsed and type-checked according to the provided schema instance, so make sure all fields in your output match the schema exactly and there are no trailing commas!
+
+Here is the JSON Schema instance your output must adhere to. Include the enclosing markdown codeblock:
+```json
+{
+  "type": "object",
+  "properties": {
+    "elements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "entityName": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "camelCase, no spaces"
+          },
+          "type": {
+            "type": "string",
+            "description": "Allowed values: String(50), Boolean, Integer, Decimal, Double, Date, Time, DateTime, Timestamp; String length can vary - i.e. String(20)"
+          },
+          "key": {
+            "type": "boolean",
+            "description": "max. one optional key per entity, only if this element is a semantic key and can uniquely identify the instance"
+          },
+          "essentialElement": {
+            "type": "boolean",
+            "description": "'true' only if element is marked as essential'"
+          },
+          "additionalInfo": {
+            "type": "string",
+            "description": "All additional information from user input, e.g. user description, example values; also consider referenced parts in the user input"
+          }
+        },
+        "required": [
+          "entityName",
+          "name",
+          "type",
+          "additionalInfo"
+        ],
+        "additionalProperties": false
+      },
+      "description": "At least 5 realistic elements (unless explicitly specified)"
+    }
+  },
+  "required": [
+    "elements"
+  ],
+  "additionalProperties": false
+}
+```
+
+Output ONLY the json contents and try to be as accurate as comprehensive as possible.
+
+<UserInput>
+@annotations.cds
+Edit the Customer list report. In the UI.LineItem annotation for contractManagementSrv.Customers, add a new column email with label 'Email'. Keep all existing fields unchanged. Return only the updated annotation.
+</UserInput>
+
+----------Response:----------
+```json
+{
+  "elements": [
+    {
+      "entityName": "Customers",
+      "name": "customerID",
+      "type": "String(10)",
+      "key": true,
+      "essentialElement": true,
+      "additionalInfo": "Unique identifier for each customer"
+    },
+    {
+      "entityName": "Customers",
+      "name": "firstName",
+      "type": "String(50)",
+      "key": false,
+      "essentialElement": true,
+      "additionalInfo": "Customer's first name"
+    },
+    {
+      "entityName": "Customers",
+      "name": "lastName",
+      "type": "String(50)",
+      "key": false,
+      "essentialElement": true,
+      "additionalInfo": "Customer's last name"
+    },
+    {
+      "entityName": "Customers",
+      "name": "email",
+      "type": "String(100)",
+      "key": false,
+      "essentialElement": true,
+      "additionalInfo": "Customer's email address; added as a new column with label 'Email'"
+    },
+    {
+      "entityName": "Customers",
+      "name": "phoneNumber",
+      "type": "String(15)",
+      "key": false,
+      "essentialElement": false,
+      "additionalInfo": "Customer's phone number"
+    }
+  ]
+}
+```
+2026-04-20T16:53:30.865Z [info] 
+==========LLM call for step "extractPropertyDetails":==========
+Here is a list of property names, each with the property description that was extracted from previous user input:
+
+Customers_customerID: Unique identifier for each customer
+Customers_firstName: Customer's first name
+Customers_lastName: Customer's last name
+Customers_email: Customer's email address; added as a new column with label 'Email'
+Customers_phoneNumber: Customer's phone number
+
+For each property analyze the description with respect to what property values can be expected.
+
+You must format your output as a JSON value that adheres to a given "JSON Schema" instance.
+
+"JSON Schema" is a declarative language that allows you to annotate and validate JSON documents.
+
+For example, the example "JSON Schema" instance {{"properties": {{"foo": {{"description": "a list of test words", "type": "array", "items": {{"type": "string"}}}}}}, "required": ["foo"]}}
+would match an object with one required property, "foo". The "type" property specifies "foo" must be an "array", and the "description" property semantically describes it as "a list of test words". The items within "foo" must be strings.
+Thus, the object {{"foo": ["bar", "baz"]}} is a well-formatted instance of this example "JSON Schema". The object {{"properties": {{"foo": ["bar", "baz"]}}}} is not well-formatted.
+
+Your output will be parsed and type-checked according to the provided schema instance, so make sure all fields in your output match the schema exactly and there are no trailing commas!
+
+Here is the JSON Schema instance your output must adhere to. Include the enclosing markdown codeblock:
+```json
+{
+  "type": "object",
+  "properties": {
+    "properties": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "hasFixedValuesList": {
+            "type": "boolean",
+            "description": "Only limited list of values expected, e.g. property is representing e.g. a type, status, category, unit, organization"
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Specific property values mentioned as part of the description. Those could be possible values or example values. Don't make up or invent any values"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "properties"
+  ],
+  "additionalProperties": false
+}
+```
+
+Output ONLY the json contents and try to be as accurate as comprehensive as possible.
+
+----------Response:----------
+```json
+{
+  "properties": [
+    {
+      "name": "Customers_customerID",
+      "hasFixedValuesList": false,
+      "values": []
+    },
+    {
+      "name": "Customers_firstName",
+      "hasFixedValuesList": false,
+      "values": []
+    },
+    {
+      "name": "Customers_lastName",
+      "hasFixedValuesList": false,
+      "values": []
+    },
+    {
+      "name": "Customers_email",
+      "hasFixedValuesList": false,
+      "values": ["Email"]
+    },
+    {
+      "name": "Customers_phoneNumber",
+      "hasFixedValuesList": false,
+      "values": []
+    }
+  ]
+}
+```
+2026-04-20T16:53:30.865Z [info] Step "switchSimpleOrComplexApp": case 0 passed! Evaluation details:
+ - JSONPath "$.model.applications[0].pages[2]" : []
+ - JSONPath "$.userInput.lineCount" : [5]
+2026-04-20T16:53:30.865Z [info] Step "runFlowForSimpleApp": workflow "givenSkeletonExtractSimpleApp" started
+"
+2026-04-20T16:53:32.876Z [info] 
+==========LLM call for step "extractApplication":==========
+Here is a data model consisting of entities with their associations and elements:
+
+Entity "Customers"
+   Properties:
+       customerID: Unique identifier for each customer
+       firstName: Customer's first name
+       lastName: Customer's last name
+       email: Customer's email address; added as a new column with label 'Email'
+       phoneNumber: Customer's phone number
+
+The user input below describes a Fiori Element application consisting of a single List Report page followed by Object Pages.
+Based on that description and the data model above, extract the details of the Fiori Element applications.
+
+You must format your output as a JSON value that adheres to a given "JSON Schema" instance.
+
+"JSON Schema" is a declarative language that allows you to annotate and validate JSON documents.
+
+For example, the example "JSON Schema" instance {{"properties": {{"foo": {{"description": "a list of test words", "type": "array", "items": {{"type": "string"}}}}}}, "required": ["foo"]}}
+would match an object with one required property, "foo". The "type" property specifies "foo" must be an "array", and the "description" property semantically describes it as "a list of test words". The items within "foo" must be strings.
+Thus, the object {{"foo": ["bar", "baz"]}} is a well-formatted instance of this example "JSON Schema". The object {{"properties": {{"foo": ["bar", "baz"]}}}} is not well-formatted.
+
+Your output will be parsed and type-checked according to the provided schema instance, so make sure all fields in your output match the schema exactly and there are no trailing commas!
+
+Here is the JSON Schema instance your output must adhere to. Include the enclosing markdown codeblock:
+```json
+{
+  "type": "object",
+  "properties": {
+    "application": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "pages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "ListReport",
+                  "ObjectPage"
+                ]
+              },
+              "entityType": {
+                "type": "string",
+                "description": "Entity that the page is based on"
+              },
+              "listReportContent": {
+                "type": "object",
+                "properties": {
+                  "filters": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "propertyPath for filters specified in user input. If not specified, empty array"
+                  },
+                  "loadDataOnAppLaunch": {
+                    "type": "string",
+                    "enum": [
+                      "Auto",
+                      "Disabled",
+                      "Enabled"
+                    ],
+                    "description": "'Auto': no explicit user input to load the data after start or an explicit user input to set InitialLoad for table to Auto; 'Disabled': An initial load of data does not occur at app start and the user has to actively click the Go button;  'Enabled': An initial load of data occurs automatically after start  (list is visible without pressing the GO Button)."
+                  },
+                  "tables": {
+                    "type": "array",
+                    "description": "lists expected in user input",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "baseEntityType": {
+                          "type": "string",
+                          "description": "base entity type for the list"
+                        },
+                        "columns": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "propertyPath based on baseEntityType"
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "columns",
+                        "baseEntityType"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "filters",
+                  "tables"
+                ],
+                "additionalProperties": false
+              },
+              "objectPageContent": {
+                "type": "object",
+                "properties": {
+                  "sections": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string",
+                          "description": "name of section or field group as defined in user input"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "isTableSection": {
+                          "type": "boolean",
+                          "description": "if true, 'fields' represent columns of the table section and propertyPaths need to start with 1:n association"
+                        },
+                        "fields": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "propertyPath"
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "id",
+                        "fields"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "tabs": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string",
+                          "description": "tab in app based on the user input, cannot be empty. If not provided, equals the section name"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "subsections": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "list of sections ids relevant for the tab"
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "id",
+                        "subsections"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "sections",
+                  "tabs"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "type",
+              "entityType"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "name",
+        "pages"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "application"
+  ],
+  "additionalProperties": false
+}
+```
+
+Output ONLY the json contents and try to be as accurate as comprehensive as possible.
+
+Remarks: 
+ - "propertyPaths" can be properties of the base entity or an associated entity, the latter denoted as "<associationName>/<propertyName>"
+
+<UserInput>
+@annotations.cds
+Edit the Customer list report. In the UI.LineItem annotation for contractManagementSrv.Customers, add a new column email with label 'Email'. Keep all existing fields unchanged. Return only the updated annotation.
+</UserInput>
+
+----------Response:----------
+```json
+{
+  "application": {
+    "name": "CustomerManagementApp",
+    "pages": [
+      {
+        "type": "ListReport",
+        "entityType": "Customers",
+        "listReportContent": {
+          "filters": [],
+          "loadDataOnAppLaunch": "Auto",
+          "tables": [
+            {
+              "title": "Customer List",
+              "id": "CustomerListTable",
+              "baseEntityType": "Customers",
+              "columns": [
+                "customerID",
+                "firstName",
+                "lastName",
+                "email",
+                "phoneNumber"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "type": "ObjectPage",
+        "entityType": "Customers",
+        "objectPageContent": {
+          "sections": [
+            {
+              "title": "Customer Details",
+              "id": "CustomerDetailsSection",
+              "isTableSection": false,
+              "fields": [
+                "customerID",
+                "firstName",
+                "lastName",
+                "email",
+                "phoneNumber"
+              ]
+            }
+          ],
+          "tabs": [
+            {
+              "title": "Details",
+              "id": "DetailsTab",
+              "subsections": [
+                "CustomerDetailsSection"
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
+```
+2026-04-20T16:53:32.877Z [info] Step "ifCodeListsPresent": case 0 blocked! Evaluation details:
+ - JSONPath "$.model.entities[*].elements[*].values[*]" : []
+2026-04-20T16:53:32.878Z [info] 2/8: Build CDS files
+2026-04-20T16:53:32.888Z [info] 3/8: Checking staging project root folder "&#x2F;home&#x2F;user&#x2F;projects&#x2F;joule_demo&#x2F;ai-created-cap1"
+2026-04-20T16:53:32.888Z [info] 4/8: Generating mock data
+2026-04-20T16:53:34.192Z [info] 
+==========LLM call for data generation:==========
+
+For the following list of entities, create data for the empty CSV files.
+Entity "Customers" - Properties:
+    customerID: String(10), Unique identifier for each customer
+    firstName: String(50), Customer's first name
+    lastName: String(50), Customer's last name
+    email: String(100), Customer's email address; added as a new column with label 'Email'
+    phoneNumber: String(15), Customer's phone number
+
+Empty CSV files in json format (only generate content for these files!):
+{"Customers.csv":"customerID;firstName;lastName;email;phoneNumber"}
+
+Rules:
+    - Take over the given header line, do not invent new columns!
+    - For a given file, add rows, add '\n' characters before each row but don't break the JSON string
+    - Do not generate rows with same key values, they must be unique!
+    - Make sure that associations match, i.e. a field containing "Name of the associated Customer" must contain an existing Name of entity Customer
+    - Always use ";" as a delimiter in CSV files
+    - The result must be proper JSON format so it can be parsed, don't break JSON strings within, don't add quotes around values.
+    - Create about 5 rows for the first csv, 7 for the second and so on
+    - All values must be realistic with meaningful content, e.g. 'Laptop Screen' and not just placeholder values with incremented numbers like 'Product 1', 'Product 2' etc.
+
+Use format for values:
+  String(50): string no longer than 50 characters
+
+
+Example output (Do NOT include in output!):
+```json
+{"Blogs":"blogID;title;description;createdDateTime;views\nBlog1;Tech Blog;A blog about the latest technology trends.;2023-06-27T14:52:23Z;1000\nBlog2;Fashion Blog;Explore the world of fashion and style.;2023-06-27T14:52:23Z;500","Posts":"postID;title;content;publishDate;likes;comments;blogID\n1;The Future of Artificial Intelligence;Artificial intelligence is shaping the future of technology.;2023-06-27;50;10;Blog1
+2;Summer Fashion Trends;Discover the hottest fashion trends for the summer season.;2023-06-27;100;20;Blog2\n3;Must-Have Accessories;10 must-have accessories for the upcoming season;2023-06-27;100;20;Blog2"}
+```
+Output ONLY the json contents for the csv files and try to be as accurate as possible.
+The generated data should be suitable for the following User Input:
+ @annotations.cds
+Edit the Customer list report. In the UI.LineItem annotation for contractManagementSrv.Customers, add a new column email with label 'Email'. Keep all existing fields unchanged. Return only the updated annotation.
+
+
+----------Response:----------
+```json
+{"Customers.csv":"customerID;firstName;lastName;email;phoneNumber\nCUST001;John;Doe;john.doe@example.com;555-1234\nCUST002;Jane;Smith;jane.smith@example.com;555-5678\nCUST003;Michael;Johnson;michael.johnson@example.com;555-8765\nCUST004;Emily;Davis;emily.davis@example.com;555-4321\nCUST005;David;Wilson;david.wilson@example.com;555-9876"}
+```
+2026-04-20T16:53:34.194Z [info] 5/8: Initializing CAP project
+2026-04-20T16:53:34.707Z [info] 6/8: Copying files to CAP project
+2026-04-20T16:53:34.709Z [info] 7/8: Generating applications
+2026-04-20T16:53:55.421Z [info] 8/8: Installing node module dependencies

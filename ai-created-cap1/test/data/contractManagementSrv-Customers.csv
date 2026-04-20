@@ -1,0 +1,6 @@
+ID;customerID;firstName;lastName;email;phoneNumber
+d75fc12d-cb77-4530-bccb-2123120f59fb;CUST001;John;Doe;john.doe@example.com;555-1234
+d7fba05c-0867-4a33-b548-6063746fc657;CUST002;Jane;Smith;jane.smith@example.com;555-5678
+d1cfec05-6a48-4952-94a6-5f13949f8c2f;CUST003;Michael;Johnson;michael.johnson@example.com;555-8765
+50c9e647-01e9-471c-904a-df2345c4041f;CUST004;Emily;Davis;emily.davis@example.com;555-4321
+f0e75042-7ee4-4e09-b70c-4022228d163a;CUST005;David;Wilson;david.wilson@example.com;555-9876

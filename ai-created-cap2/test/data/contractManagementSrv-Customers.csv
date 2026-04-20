@@ -1,0 +1,6 @@
+ID;customerID;customerName;contactEmail;phoneNumber;registrationDate
+505114cf-343d-499c-8551-3b1ae9142c11;CUST001;John Doe;johndoe@example.com;+1234567890;2021-06-27
+84f647d1-c875-4b70-8f67-c041dd86c2e5;CUST002;Jane Smith;janesmith@example.com;+0987654321;2021-07-15
+670ea38a-7bdd-4abb-bebb-d6bdb25eca65;CUST003;Michael Brown;michaelbrown@example.com;+1122334455;2021-08-03
+ff51eabe-0f73-4c5c-9cca-3a4b65e7aa36;CUST004;Emily Davis;emilydavis@example.com;+2233445566;2021-09-10
+dab5cf61-29a2-4bf3-b59d-20720f004a26;CUST005;David Wilson;davidwilson@example.com;+3344556677;2021-10-01

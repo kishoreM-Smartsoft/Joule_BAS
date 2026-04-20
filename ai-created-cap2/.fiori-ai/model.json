@@ -1,0 +1,123 @@
+{
+    "namespace": "contractManagementSrv",
+    "entities": [
+        {
+            "name": "Customers",
+            "label": "Customer",
+            "associations": [],
+            "labelPlural": "Customers",
+            "elements": [
+                {
+                    "name": "ID",
+                    "type": "UUID",
+                    "key": true,
+                    "label": ""
+                },
+                {
+                    "name": "customerID",
+                    "type": "String(50)",
+                    "label": "Customer ID",
+                    "additionalInfo": "Unique identifier for each customer",
+                    "essentialElement": true,
+                    "semanticKey": true
+                },
+                {
+                    "name": "customerName",
+                    "type": "String(100)",
+                    "label": "Customer Name",
+                    "additionalInfo": "Name of the customer",
+                    "key": false,
+                    "essentialElement": true
+                },
+                {
+                    "name": "contactEmail",
+                    "type": "String(100)",
+                    "label": "Contact Email",
+                    "additionalInfo": "Email address for customer contact",
+                    "key": false,
+                    "essentialElement": false
+                },
+                {
+                    "name": "phoneNumber",
+                    "type": "String(20)",
+                    "label": "Phone Number",
+                    "additionalInfo": "Contact phone number for the customer",
+                    "key": false,
+                    "essentialElement": false
+                },
+                {
+                    "name": "registrationDate",
+                    "type": "Date",
+                    "label": "Registration Date",
+                    "additionalInfo": "Date when the customer was registered",
+                    "key": false,
+                    "essentialElement": false
+                }
+            ]
+        }
+    ],
+    "service": {
+        "name": "contractManagementSrvSrv",
+        "path": "srv/service.cds"
+    },
+    "applications": [
+        {
+            "name": "CustomerManagementApp",
+            "pages": [
+                {
+                    "type": "ListReport",
+                    "entityType": "Customers",
+                    "listReportContent": {
+                        "filters": [],
+                        "loadDataOnAppLaunch": "Auto",
+                        "tables": [
+                            {
+                                "title": "Customer List",
+                                "id": "CustomerListTable",
+                                "baseEntityType": "Customers",
+                                "columns": [
+                                    "customerID",
+                                    "customerName",
+                                    "contactEmail",
+                                    "phoneNumber",
+                                    "registrationDate"
+                                ]
+                            }
+                        ]
+                    }
+                },
+                {
+                    "type": "ObjectPage",
+                    "entityType": "Customers",
+                    "objectPageContent": {
+                        "sections": [
+                            {
+                                "title": "Customer Details",
+                                "id": "CustomerDetailsSection",
+                                "isTableSection": false,
+                                "fields": [
+                                    "customerID",
+                                    "customerName",
+                                    "contactEmail",
+                                    "phoneNumber",
+                                    "registrationDate"
+                                ]
+                            }
+                        ],
+                        "tabs": [
+                            {
+                                "id": "DetailsTab",
+                                "title": "Details",
+                                "subsections": [
+                                    "CustomerDetailsSection"
+                                ]
+                            }
+                        ],
+                        "chartSections": [],
+                        "tableSectionAssociations": []
+                    }
+                }
+            ]
+        }
+    ]
+}

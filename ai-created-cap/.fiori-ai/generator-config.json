@@ -1,0 +1,31 @@
+{
+    "version": "0.2",
+    "floorplan": "FE_LROP",
+    "project": {
+        "name": "contractmanagerapp",
+        "targetFolder": "/home/user/projects/joule_demo/ai-created-cap",
+        "title": "AI generated App contractmanagerapp",
+        "description": "AI generated App contractmanagerapp",
+        "ui5Version": "1.136.0",
+        "localUI5Version": "1.82.2",
+        "sapux": true
+    },
+    "service": {
+        "servicePath": "/odata/v4/contract-management-srv/",
+        "capService": {
+            "projectPath": "/home/user/projects/joule_demo/ai-created-cap",
+            "serviceName": "contractManagementSrv",
+            "serviceCdsPath": "srv/service"
+        }
+    },
+    "entityConfig": {
+        "mainEntity": {
+            "entityName": "Contracts"
+        }
+    },
+    "projectTemplateType": "LIST_REPORT_OBJECT_PAGE",
+    "telemetryData": {
+        "generationSourceName": "AI Headless",
+        "generationSourceVersion": "1.20.1"
+    }
+}

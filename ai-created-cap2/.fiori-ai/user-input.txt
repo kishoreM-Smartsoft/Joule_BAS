@@ -1,0 +1,2 @@
+@annotations.cds
+Edit the UI.LineItem annotation for contractManagementSrv.Customers. Remove the field identificationNumber from the list report table. Keep all other fields unchanged. Return only the updated annotation.
